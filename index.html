@@ -38,7 +38,9 @@
 body{font-family:'Libre Franklin',sans-serif;background:#F6F7F2;color:#0E3B22}
 button{cursor:pointer;font-family:inherit;border:none;background:none}
 button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible{outline:2px solid #7C4A21;outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #7C4A21;outline-offset:2px}
+.tl-hub{display:inline-flex;align-items:center;min-height:24px;margin:0 0 4px;color:#F6F7F2;font-size:12px;font-weight:800;letter-spacing:.02em;line-height:1;text-decoration:none}
+.tl-hub:hover{color:#E2B07A}
 input{font-family:inherit}
 table{border-collapse:collapse}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
@@ -142,7 +144,7 @@ table{border-collapse:collapse}
 .hdr{padding:14px 12px 10px!important}
 .hdr-row{flex-direction:column!important;align-items:flex-start!important;gap:6px}
 .hdr-row>div:last-child{text-align:left!important}
-.hdr-row .mgr-line{justify-content:flex-start!important}
+.hdr-row .mgr-line{display:flex;width:100%;justify-content:flex-start!important}
 .hdr h1{font-size:22px!important}
 .tabs{gap:6px;padding-bottom:8px;overflow:visible}
 .tabs button{flex:1 0 auto;padding:10px 12px!important;font-size:12px!important;min-height:44px;letter-spacing:.04em;border-radius:6px;white-space:nowrap}
@@ -173,12 +175,13 @@ table{border-collapse:collapse}
 <div class="hdr turf" style="padding:14px 20px 0">
  <div class="hdr-row" style="display:flex;justify-content:space-between;align-items:flex-end">
   <div>
+   <a class="tl-hub" href="https://playteamleague.com">← All Leagues</a>
    <div class="lbl" style="color:#E2B07A;font-size:9px;font-weight:700;letter-spacing:3px">PLAY</div>
    <h1 style="color:#fff;font-size:28px;font-weight:900;line-height:1.1;font-family:'Playfair Display',serif">NFL Team League <span style="color:#E2B07A">2026</span></h1>
   </div>
   <div style="text-align:right">
    <div class="lbl mgr-line" style="color:#E2B07A;font-size:10px;font-weight:700;justify-content:flex-end"><span class="crest" role="img" aria-label="Rippe" style="width:16px;height:18px;color:#1A1408"><svg viewBox="0 0 64 72" width="16" height="18" aria-hidden="true"><path d="M32 2 L58 14 V38 C58 54 46 66 32 70 C18 66 6 54 6 38 V14 Z" fill="#C4B5E8"></path><path d="M32 8 L52 18 V38 C52 51 43 61 32 64 C21 61 12 51 12 38 V18 Z" fill="none" stroke="#1A1408" stroke-opacity="0.55" stroke-width="2"></path></svg><span class="crest-mono" style="font-size:10px">R</span></span>DEFENDING CHAMP: RIPPE</div>
-   <div class="lbl mgr-line" style="font-size:9px;color:#fff9;margin-top:2px;justify-content:flex-end"><span class="crest" role="img" aria-label="Rippe" style="width:14px;height:16px;color:#1A1408"><svg viewBox="0 0 64 72" width="14" height="16" aria-hidden="true"><path d="M32 2 L58 14 V38 C58 54 46 66 32 70 C18 66 6 54 6 38 V14 Z" fill="#C4B5E8"></path><path d="M32 8 L52 18 V38 C52 51 43 61 32 64 C21 61 12 51 12 38 V18 Z" fill="none" stroke="#1A1408" stroke-opacity="0.55" stroke-width="2"></path></svg><span class="crest-mono" style="font-size:10px">R</span></span>Super Bowl Bet Holder: Rippe · Seahawks</div>
+   <div class="lbl mgr-line" style="font-size:9px;color:#fff9;margin-top:2px;justify-content:flex-end"><span class="crest" role="img" aria-label="Rippe" style="width:14px;height:16px;color:#1A1408"><svg viewBox="0 0 64 72" width="14" height="16" aria-hidden="true"><path d="M32 2 L58 14 V38 C58 54 46 66 32 70 C18 66 6 54 6 38 V14 Z" fill="#C4B5E8"></path><path d="M32 8 L52 18 V38 C52 51 43 61 32 64 C21 61 12 51 12 38 V18 Z" fill="none" stroke="#1A1408" stroke-opacity="0.55" stroke-width="2"></path></svg><span class="crest-mono" style="font-size:10px">R</span></span>SB bet: Rippe · Seahawks</div>
    <div id="tl-join-slot"></div>
   </div>
  </div>

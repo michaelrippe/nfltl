@@ -238,6 +238,8 @@ function App(){
  var rc=rcState[0],setRc=rcState[1];
  var srcState=h({phase:"checking",trusted:!!boot,at:boot?boot.at:BASE_DATE,error:null});
  var src=srcState[0],setSrc=srcState[1];
+ var sheetState=h(false);
+ var sheetReady=sheetState[0],setSheetReady=sheetState[1];
  var boostState=h({});
  var boost=boostState[0],setBoost=boostState[1];
  var shareState=h("idle");
@@ -276,6 +278,7 @@ function App(){
     setRc(p);
     var fin=dataIsFinal(p);
     setSrc({phase:fin?"final":"live",trusted:true,at:at,error:null});
+    setSheetReady(true);
     if(!shouldPoll(p,true))stop();
    }).catch(function(){
     if(!alive||my!==seq)return;
@@ -287,6 +290,7 @@ function App(){
      at:trusted?atRef.current:BASE_DATE,
      error:trusted?"refresh":"baseline"
     });
+    setSheetReady(true);
     if(!shouldPoll(rcRef.current,trusted))stop();
    });
   }
@@ -298,6 +302,8 @@ function App(){
 
  var tickState=h([]);
  var ticker=tickState[0],setTicker=tickState[1];
+ var tickReadyState=h(false);
+ var tickReady=tickReadyState[0],setTickReady=tickReadyState[1];
  var tickTrack=r(null);
  var tickPauseState=h(false);
  var tickPaused=tickPauseState[0],setTickPaused=tickPauseState[1];
@@ -305,7 +311,7 @@ function App(){
  var locked=src.trusted&&dataIsFinal(rc);
  var tickerOff=Date.now()>REG_SEASON_END||(src.trusted&&maxGpOf(rc)>=GAMES);
  u(function(){
-  if(tickerOff)return;
+  if(tickerOff){setTickReady(true);return;}
   var alive=true,timer=null;
   function stop(){if(timer){clearInterval(timer);timer=null}}
   function load(){
@@ -316,13 +322,18 @@ function App(){
     if(!alive)return;
     var games=parseScoreboard(j);
     setTicker(games);
+    setTickReady(true);
     if(games.some(function(g){return g.live})){if(!timer)timer=setInterval(load,60000)}
     else stop();
-   }).catch(function(){});
+   }).catch(function(){if(alive)setTickReady(true);});
   }
   load();
   return function(){alive=false;stop()};
  },[tickerOff]);
+ u(function(){
+  var id=setTimeout(function(){setSheetReady(true);setTickReady(true);},3000);
+  return function(){clearTimeout(id)};
+ },[]);
  u(function(){
   var track=tickTrack.current;
   if(!track||reduceMotion)return;
@@ -391,13 +402,13 @@ function App(){
   :src.trusted?["SAVED","#B45309"]
   :["SNAPSHOT",GL];
  var sub=src.error&&!src.trusted?"Week 5 snapshot · "+BASE_DATE+" · not current"
-  :src.error?"Last successful update "+stamp(src.at)+" · not current"
-  :src.phase==="checking"&&src.trusted?"Last successful update "+stamp(src.at)+" · checking ESPN"
-  :src.phase==="checking"?"Checking ESPN for 2026 standings"
+  :src.error?"Updated "+stamp(src.at)+" · not current"
+  :src.phase==="checking"&&src.trusted?"Updated "+stamp(src.at)
+  :src.phase==="checking"?"Checking ESPN"
   :(src.phase==="final"||locked)?"Updated "+stamp(src.at)
-  :src.phase==="live"?"Updated "+stamp(src.at)+" · refreshes every 5 min"
-  :"Standings as of "+stamp(src.at);
- var seasonLine=locked?"2026 Season Final":"REGULAR SEASON · THROUGH WEEK "+week;
+  :src.phase==="live"?"Updated "+stamp(src.at)+" · every 5 min"
+  :"As of "+stamp(src.at);
+ var seasonLine=locked?"2026 final":"Week "+week;
 
  var order=[].concat(MNAMES).sort(function(a,b){return PICK[a]-PICK[b]});
  var rounds=[];
@@ -410,8 +421,9 @@ function App(){
   rounds.push(row);
  }
 
+ var showBody=sheetReady&&(tickerOff||tickReady);
  return html`<div>
- ${ticker.length?html`<div className=${"ticker-wrap"+(tickPaused?" is-paused":"")} role="region" aria-label="NFL scoreboard" onPointerDown=${function(e){if(e.pointerType==="touch")setTickPaused(true)}} onPointerUp=${function(e){if(e.pointerType==="touch")setTickPaused(false)}} onPointerCancel=${function(){setTickPaused(false)}} onPointerLeave=${function(e){if(e.pointerType==="touch")setTickPaused(false)}}>
+ ${showBody?html`${ticker.length?html`<div className=${"ticker-wrap"+(tickPaused?" is-paused":"")} role="region" aria-label="NFL scoreboard" onPointerDown=${function(e){if(e.pointerType==="touch")setTickPaused(true)}} onPointerUp=${function(e){if(e.pointerType==="touch")setTickPaused(false)}} onPointerCancel=${function(){setTickPaused(false)}} onPointerLeave=${function(e){if(e.pointerType==="touch")setTickPaused(false)}}>
   <div className="ticker-track" ref=${tickTrack}>
    ${(reduceMotion?ticker:[].concat(ticker,ticker)).map(function(g,i){
     var awayOwner=getOwner(g.awayName),homeOwner=getOwner(g.homeName);
@@ -455,10 +467,10 @@ function App(){
 
   ${src.error?html`<div className="alert" role="alert">
    <div>
-    <strong>${src.trusted?"Standings may be out of date":"Live standings unavailable"}</strong>
+    <strong>${src.trusted?"Standings are stale":"ESPN unavailable"}</strong>
     <p>${src.trusted
-      ?"ESPN didn't respond. Last successful update: "+stamp(src.at)+". These results are not current."
-      :"ESPN didn't respond. Showing the Week 5 snapshot from "+BASE_DATE+". This snapshot is not current."}</p>
+      ?"Last update "+stamp(src.at)+". Not current."
+      :"Week 5 snapshot, "+BASE_DATE+". Not current."}</p>
    </div>
    <button className="retry-btn" onClick=${retry}>Retry</button>
   </div>`:null}
@@ -474,7 +486,7 @@ function App(){
 
   ${tab==="standings"?html`<div style=${{animation:"fadeIn .25s"}}>
    <div className="prizes" style=${{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
-    ${[["Reg Season","$150","$50 buy-in · most wins"],["Super Bowl Winner","$75","$25 buy-in · own the champ"],["Leader",ranked[0].name,ranked[0].tw+" wins"]].map(function(x){return html`<div key=${x[0]} style=${{flex:1,minWidth:120,background:"#fff",borderRadius:8,padding:"12px",border:"1px solid #E2E8DF",borderTop:"3px solid "+O}}>
+    ${[["Reg season","$150","$50 in · most wins"],["Super Bowl","$75","$25 in · own the champ"],["Leader",ranked[0].name,ranked[0].tw+" wins"]].map(function(x){return html`<div key=${x[0]} style=${{flex:1,minWidth:120,background:"#fff",borderRadius:8,padding:"12px",border:"1px solid #E2E8DF",borderTop:"3px solid "+O}}>
      <div className="lbl" style=${{fontSize:8,color:GY,fontWeight:600,letterSpacing:1,textTransform:"uppercase"}}>${x[0]}</div>
      <div className=${x[0]==="Leader"?"mgr-line":""} style=${Object.assign({fontSize:20,fontWeight:900,color:x[0]==="Leader"?lightName(x[1],N):N},serif)}>${x[0]==="Leader"?html`<${Crest} name=${x[1]} sz=${22} />`:null}${x[1]}</div>
      <div className="lbl" style=${{fontSize:9,color:GY}}>${x[2]}</div>
@@ -494,9 +506,9 @@ function App(){
     <div ref=${sRef}>
      <div style=${{background:N,padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:6}}>
       <span className="lbl" style=${{color:"#fff",fontSize:12,fontWeight:700}}>LEAGUE STANDINGS · ${SEASON}</span>
-      <button className="share-btn" onClick=${share}>${sharePhase==="working"?"SAVING…":"SHARE"}</button>
+      <button className="share-btn" onClick=${share}>${sharePhase==="working"?"SAVING":"SHARE"}</button>
      </div>
-     ${sharePhase==="error"?html`<div className="lbl" style=${{background:"#FEF3C7",color:O,padding:"8px 16px",fontSize:12,fontWeight:700}}>Couldn't build the image. Try again.</div>`:null}
+     ${sharePhase==="error"?html`<div className="lbl" style=${{background:"#FEF3C7",color:O,padding:"8px 16px",fontSize:12,fontWeight:700}}>Image failed. Try again.</div>`:null}
      <div style=${{overflowX:"auto"}}>
       <table className="st" style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["#","MGR","WINS","GB","GP","PACE","PT DIFF","TOP TEAM"].map(function(hh){return html`<th key=${hh} className="lbl" style=${{padding:"8px",fontSize:8,fontWeight:800,color:hh==="WINS"?"#137338":hh==="PACE"?O:N,letterSpacing:1,textAlign:hh==="MGR"||hh==="TOP TEAM"?"left":"center"}}>${hh}</th>`})}</tr></thead>
       <tbody>${ranked.map(function(m,i){return html`<tr key=${m.name} style=${{background:i===0?LO:i%2===0?"#FAFBF8":"#fff",borderTop:"1px solid #EEF2EB"}}>
@@ -514,12 +526,12 @@ function App(){
    </${Cd}>
 
    <div className="two" style=${{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
-    <${Cd}><${Hd} r="W3+">🔥 HOT STREAKS</${Hd}><div style=${{padding:"8px 14px"}}>${hot.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No active 3+ win streaks.</div>`:hot.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
-    <${Cd}><${Hd} r="L3+">🥶 FROZEN TUNDRA</${Hd}><div style=${{padding:"8px 14px"}}>${cold.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No active 3+ losing streaks.</div>`:cold.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
+    <${Cd}><${Hd} r="W3+">🔥 HOT STREAKS</${Hd}><div style=${{padding:"8px 14px"}}>${hot.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-win streaks.</div>`:hot.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
+    <${Cd}><${Hd} r="L3+">🥶 FROZEN TUNDRA</${Hd}><div style=${{padding:"8px 14px"}}>${cold.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-loss streaks.</div>`:cold.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
    </div>
 
-   <${Cd} s=${{marginBottom:16}}><${Hd} r="DRAG TO ADJUST">WHAT-IF · PROJECTED FINAL WINS</${Hd}><div style=${{padding:"14px 16px"}}>
-    <div className="lbl" style=${{fontSize:12,color:GY,marginBottom:12,lineHeight:1.45}}>Current pace over a full 136-game slate (8 teams × 17). Slide to add or subtract wins and see how the race shakes out.</div>
+   <${Cd} s=${{marginBottom:16}}><${Hd} r="SLIDE">PROJECTED WINS</${Hd}><div style=${{padding:"14px 16px"}}>
+    <div className="lbl" style=${{fontSize:12,color:GY,marginBottom:12,lineHeight:1.45}}>Pace over 136 games (8 teams × 17). Slide to add or subtract wins.</div>
     ${[].concat(mgrs).sort(function(a,b){return b.proj-a.proj}).map(function(m,i){var mx=Math.max.apply(null,mgrs.map(function(z){return z.proj}))||1;return html`<div key=${m.name} style=${{marginBottom:12}}>
      <div style=${{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:4}}><span className="lbl mgr-line" style=${{fontWeight:700,color:lightName(m.name,N),fontSize:11}}>${i===0?"👑 ":""}<${Crest} name=${m.name} sz=${16} />${m.name}</span><span style=${Object.assign({fontWeight:900,color:i===0?O:N,fontSize:14},serif)}>${m.proj}</span></div>
      <div style=${{background:"#E4ECE1",borderRadius:6,height:6,marginBottom:6}}><div style=${{width:Math.max(0,m.proj/mx*100)+"%",height:"100%",borderRadius:6,background:i===0?O:"#4B6B57"}}></div></div>
@@ -528,8 +540,8 @@ function App(){
     <button className="reset-btn" onClick=${function(){setBoost({})}}>RESET</button>
    </div></${Cd}>
 
-   <${Cd} s=${{marginBottom:16}}><${Hd} r="$75 POT">SUPER BOWL LXI CHAMPION</${Hd}><div style=${{padding:"12px 16px"}}>
-    <div className="lbl" style=${{fontSize:12,color:GY,marginBottom:10,lineHeight:1.45}}>Own the champ - take the pot. Each manager's top contender by wins:</div>
+   <${Cd} s=${{marginBottom:16}}><${Hd} r="$75">SUPER BOWL LXI</${Hd}><div style=${{padding:"12px 16px"}}>
+    <div className="lbl" style=${{fontSize:12,color:GY,marginBottom:10,lineHeight:1.45}}>Top team by wins. Own the champ, take $75.</div>
     ${ranked.map(function(m){var top=[].concat(m.teams).sort(function(a,b){return rec(b).w-rec(a).w||gp(a)-gp(b)})[0];var v=rec(top);return html`<div key=${m.name} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}>
      <span className="mgr-line" style=${{fontWeight:700,color:lightName(m.name,N),minWidth:88}}><${Crest} name=${m.name} sz=${16} />${m.name}</span><${Tm} name=${top} elim=${isElim(top)}></${Tm}><span style=${Object.assign({fontWeight:900,fontSize:14,color:N},serif)}>${v.w} <span className="lbl" style=${{fontSize:9,color:GY,fontFamily:"inherit"}}>WINS</span></span>
     </div>`})}
@@ -606,20 +618,20 @@ function App(){
      </div>`})}</div>
     </${Cd}>`})}
    </div>
-   <div className="lbl" style=${{fontSize:9,color:GY,marginTop:8}}>Sorted by wins. Shaded row above the dashed line = division leader.</div>
+   <div className="lbl" style=${{fontSize:9,color:GY,marginTop:8}}>By wins. Shaded row is the division leader.</div>
   </div>`:null}
 
   ${tab==="history"?html`<div style=${{animation:"fadeIn .25s"}}>
    <div className="prizes" style=${{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
     <div style=${{flex:1,minWidth:160,background:LO,borderRadius:8,padding:"14px",border:"1px solid #E9D3BC"}}>
-     <div className="lbl" style=${{fontSize:8,color:O,fontWeight:700,letterSpacing:1}}>2025 REGULAR SEASON CHAMPION</div>
+     <div className="lbl" style=${{fontSize:8,color:O,fontWeight:700,letterSpacing:1}}>2025 REG CHAMP</div>
      <div style=${Object.assign({fontSize:24,fontWeight:900,color:N},serif)}>🏆 Rippe</div>
      <div className="lbl" style=${{fontSize:10,color:GY}}>83 wins · won by 11 · $150</div>
     </div>
     <div style=${{flex:1,minWidth:160,background:"#ECF7EE",borderRadius:8,padding:"14px",border:"1px solid #BBE0C3"}}>
-     <div className="lbl" style=${{fontSize:8,color:GR,fontWeight:700,letterSpacing:1}}>SUPER BOWL LX SIDE BET</div>
+     <div className="lbl" style=${{fontSize:8,color:GR,fontWeight:700,letterSpacing:1}}>SUPER BOWL LX</div>
      <div style=${Object.assign({fontSize:24,fontWeight:900,color:N},serif)}>🏈 Rippe</div>
-     <div className="lbl" style=${{fontSize:10,color:GY,display:"flex",alignItems:"center",gap:4}}><${Tm} name="Seahawks" sz=${14} elim=${false}></${Tm}> Super Bowl LX champions · $75</div>
+     <div className="lbl" style=${{fontSize:10,color:GY,display:"flex",alignItems:"center",gap:4}}><${Tm} name="Seahawks" sz=${14} elim=${false}></${Tm}> Champions · $75</div>
     </div>
    </div>
    <${Cd} s=${{marginBottom:16}}><${Hd} r="FINAL · RIPPE SWEPT BOTH POTS">2025 FINAL STANDINGS</${Hd}>
@@ -633,12 +645,12 @@ function App(){
    </${Cd}>
   </div>`:null}
 
-  ${tab==="rules"?html`<div style=${{animation:"fadeIn .25s"}}><${Cd} s=${{marginBottom:16}}><${Hd}>OFFICIAL RULES</${Hd}><div style=${{padding:"16px"}}>
+  ${tab==="rules"?html`<div style=${{animation:"fadeIn .25s"}}><${Cd} s=${{marginBottom:16}}><${Hd}>RULES</${Hd}><div style=${{padding:"16px"}}>
    <div style=${Object.assign({fontSize:14,fontWeight:900,color:N,marginBottom:12},serif)}>WINS ARE ALL THAT MATTER</div>
-   ${[["THE GAME","4 managers draft 8 NFL teams each. Most combined regular season wins across all 8 teams wins the league."],["DRAFT","Snake format, 8 rounds, all 32 NFL teams. Held "+DRAFT_DATE+". Order: Swaggy, G$, Gainzy, Rippe."],["SCORING","Every regular season win counts as 1. Losses and ties count for nothing. Playoff games don't count toward the league."],["TIEBREAKER","If tied on total wins, the manager whose single best team has the most wins takes it."],["REG SEASON POT","$50 buy-in. Most wins at the end of Week 18 takes $150."],["SUPER BOWL SIDE BET","$25 buy-in. Own the champ - take the pot. The manager who drafted the Super Bowl LXI champion takes $75."]].map(function(x){return html`<div key=${x[0]} style=${{marginBottom:12}}><div className="lbl" style=${{fontSize:9,fontWeight:800,color:O,letterSpacing:1}}>${x[0]}</div><div style=${{fontSize:13,color:N,lineHeight:1.5}}>${x[1]}</div></div>`})}
+   ${[["THE GAME","4 managers. 8 NFL teams each. Most regular-season wins takes it."],["DRAFT","Snake. 8 rounds. All 32 teams. "+DRAFT_DATE+". Order: Swaggy, G$, Gainzy, Rippe."],["SCORING","A regular-season win counts as 1. Losses, ties, and playoffs do not."],["TIEBREAKER","Tied on wins: the best single team takes it."],["REG SEASON POT","$50 in. Most wins after Week 18 takes $150."],["SUPER BOWL","$25 in. Draft the Super Bowl LXI champ, take $75."]].map(function(x){return html`<div key=${x[0]} style=${{marginBottom:12}}><div className="lbl" style=${{fontSize:9,fontWeight:800,color:O,letterSpacing:1}}>${x[0]}</div><div style=${{fontSize:13,color:N,lineHeight:1.5}}>${x[1]}</div></div>`})}
   </div></${Cd}></div>`:null}
  </div>
- <div className="lbl" style=${{textAlign:"center",padding:"10px 12px 14px",fontSize:12,color:GY}}>NFL Team League ${SEASON} · Defending Champ: <span style=${{color:"#6B4FB3"}}>Rippe</span> · Super Bowl: <span style=${{color:"#6B4FB3"}}>Rippe</span> (Seahawks)</div>
+ <div className="lbl" style=${{textAlign:"center",padding:"10px 12px 14px",fontSize:12,color:GY}}>NFL Team League ${SEASON} · Champ: <span style=${{color:"#6B4FB3"}}>Rippe</span> · SB: <span style=${{color:"#6B4FB3"}}>Rippe</span> (Seahawks)</div>`:null}
  </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
