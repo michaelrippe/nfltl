@@ -26,7 +26,7 @@ var BASE={
 "Cardinals":[1,4,0,108,162,"L4"],"Dolphins":[0,5,0,70,132,"L5"],"Chargers":[0,5,0,84,129,"L5"],"Titans":[0,5,0,58,109,"L5"]
 };
 var BASE_DATE="Oct 13, 2026";
-var ESPN_URL="https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2026&seasontype=2";
+var ESPN_URL="https://site.web.api.espn.com/apis/v2/sports/football/nfl/standings?season=2026&seasontype=2";
 var CACHE_KEY="nfltl-2026-standings-v1";
 /* ESPN's 2026 regular-season window ends 2027-01-13T07:59Z. Week 18 is Jan 10, 2027. */
 var REG_SEASON_END=Date.parse("2027-01-13T07:59:00Z");
@@ -47,7 +47,7 @@ var CREST={
  "Swaggy":{letter:"T",fill:"#FB4F14",ink:"#1A1A1A"}
 };
 function lightName(name,fallback){var c=CREST[name];return c&&c.text?c.text:fallback}
-var SCORE_URL="https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?season=2026&seasontype=2";
+var SCORE_URL="https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?season=2026&seasontype=2";
 
 var DIVS=[
 {name:"AFC East",conf:"AFC",teams:["Bills","Dolphins","Patriots","Jets"]},
@@ -69,8 +69,8 @@ var HIST={season:"2025",mgrs:[
 ]};
 
 /* Turf green + pigskin brown */
-var N="#0E3B22",O="#7C4A21",TAN="#E2B07A",LO="#FBF3EA",LN="#EEF2EB",GR="#15803D",RD="#DC2626",GY="#5A6A60",GL="#F59E0B";
-var serif={fontFamily:"'Playfair Display',serif"};
+var N="#0E3B22",O="#7C4A21",TAN="#E2B07A",LO="#FBF3EA",LN="#f4f1ea",GR="#15803D",RD="#DC2626",GY="#5a554c",GL="#F59E0B",INK="#111111",LINE="#e7e1d4";
+var serif={fontFamily:"'Playfair Display',Georgia,serif"};
 
 function baseRecords(){var o={};Object.keys(BASE).forEach(function(t){var b=BASE[t];o[t]={w:b[0],l:b[1],t:b[2],pf:b[3],pa:b[4],stk:b[5],clinch:""}});return o}
 function collect(node,out){if(!node)return out;if(node.standings&&node.standings.entries)node.standings.entries.forEach(function(e){out.push(e)});if(node.children)node.children.forEach(function(c){collect(c,out)});return out}
@@ -219,7 +219,7 @@ function Hd(p){
  </div>`;
 }
 function Cd(p){
- return html`<div style=${Object.assign({background:"#fff",borderRadius:8,overflow:"hidden",border:"1px solid #E2E8DF"},p.s||{})}>${p.children}</div>`;
+ return html`<div style=${Object.assign({background:"#fff",borderRadius:8,overflow:"hidden",border:"1px solid "+LINE},p.s||{})}>${p.children}</div>`;
 }
 function Stk(p){
  if(!p.v)return null;
@@ -382,7 +382,7 @@ function App(){
   if(!sRef.current||sharePhase==="working")return;
   setShare("working");
   loadHtml2Canvas().then(function(h2c){
-   return h2c(sRef.current,{backgroundColor:"#F6F7F2",scale:2,useCORS:true});
+   return h2c(sRef.current,{backgroundColor:"#f4f1ea",scale:2,useCORS:true});
   }).then(function(canvas){
    return new Promise(function(resolve,reject){
     canvas.toBlob(function(blob){blob?resolve(blob):reject(new Error("empty"))},"image/png");
@@ -431,7 +431,15 @@ function App(){
 
  var showBody=sheetReady&&(tickerOff||tickReady);
  return html`<div>
- ${showBody?html`${ticker.length?html`<div className=${"ticker-wrap"+(tickPaused?" is-paused":"")} role="region" aria-label="NFL scoreboard" onPointerDown=${function(e){if(e.pointerType==="touch")setTickPaused(true)}} onPointerUp=${function(e){if(e.pointerType==="touch")setTickPaused(false)}} onPointerCancel=${function(){setTickPaused(false)}} onPointerLeave=${function(e){if(e.pointerType==="touch")setTickPaused(false)}}>
+ ${showBody?html`<div className="status-strip" data-phase=${src.phase} data-locked=${locked?"1":"0"}>
+  <div className="status-strip-phase"><span className=${"status-dot"+(badge[0]==="LIVE"?" live":"")} aria-hidden="true"></span><span>${badge[0]} · ${seasonLine}</span></div>
+  <div className="status-strip-mid">
+   <div className="status-track" role="progressbar" aria-label="Season progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(progress)}><div className="status-fill" style=${{width:progress+"%"}}></div></div>
+   <span className="status-pct">${Math.round(progress)}%</span>
+  </div>
+  <div className="status-strip-time">${when}</div>
+ </div>
+ ${ticker.length?html`<div className=${"ticker-wrap"+(tickPaused?" is-paused":"")} role="region" aria-label="NFL scoreboard" onPointerDown=${function(e){if(e.pointerType==="touch")setTickPaused(true)}} onPointerUp=${function(e){if(e.pointerType==="touch")setTickPaused(false)}} onPointerCancel=${function(){setTickPaused(false)}} onPointerLeave=${function(e){if(e.pointerType==="touch")setTickPaused(false)}}>
   <div className="ticker-track" ref=${tickTrack}>
    ${(reduceMotion?ticker:[].concat(ticker,ticker)).map(function(g,i){
     var awayOwner=getOwner(g.awayName),homeOwner=getOwner(g.homeName);
@@ -460,16 +468,7 @@ function App(){
   </div>
  </div>`:null}
 
- <div className="status-strip" data-phase=${src.phase} data-locked=${locked?"1":"0"}>
-  <div className="status-strip-phase"><span className=${"status-dot"+(badge[0]==="LIVE"?" live":"")} aria-hidden="true"></span><span>${badge[0]} · ${seasonLine}</span></div>
-  <div className="status-strip-mid">
-   <div className="status-track" role="progressbar" aria-label="Season progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(progress)}><div className="status-fill" style=${{width:progress+"%"}}></div></div>
-   <span className="status-pct">${Math.round(progress)}%</span>
-  </div>
-  <div className="status-strip-time">${when}</div>
- </div>
-
- <div className="cnt" style=${{maxWidth:1060,margin:"0 auto",padding:"14px"}}>
+ <div className="cnt">
   ${src.error?html`<div className="alert" role="alert">
    <div>
     <strong>${src.trusted?"Standings are stale":"ESPN unavailable"}</strong>
@@ -498,24 +497,24 @@ function App(){
      </div>
      ${sharePhase==="error"?html`<div className="lbl" style=${{background:"#FEF3C7",color:O,padding:"8px 16px",fontSize:12,fontWeight:700}}>Image failed. Try again.</div>`:null}
      <div style=${{overflowX:"auto"}}>
-      <table className="st" style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["#","MGR","WINS","GB","GP","Pace","PT DIFF","TOP TEAM"].map(function(hh){return html`<th key=${hh} className="lbl" style=${{padding:"8px",fontSize:8,fontWeight:800,color:hh==="WINS"?"#137338":hh==="Pace"?O:N,letterSpacing:1,textAlign:hh==="MGR"||hh==="TOP TEAM"?"left":"center"}}>${hh}</th>`})}</tr></thead>
-      <tbody>${ranked.map(function(m,i){return html`<tr key=${m.name} style=${{background:i===0?LO:i%2===0?"#FAFBF8":"#fff",borderTop:"1px solid #EEF2EB"}}>
-       <td style=${Object.assign({padding:"10px 8px",textAlign:"center",fontWeight:800,fontSize:15,color:i===0?O:N},serif)}>${i+1}</td>
-       <td style=${{padding:"10px 8px"}}><div className="mgr-line" style=${{fontWeight:700,fontSize:13,color:lightName(m.name,N),flexWrap:"nowrap"}}><${Crest} name=${m.name} sz=${18} /><span>${m.name}</span>${m.name===CHAMPS.reg?html`<span title="Defending champ" style=${{marginLeft:4}}>🏆</span>`:null}${badges[m.name].length>1?html`<span className="badge chip chip-sum" title=${badges[m.name].join(" · ")}>${badges[m.name].length}</span>`:null}</div>${badges[m.name].length?html`<div className=${"mgr-badges"+(badges[m.name].length>1?" has-many":"")}>${badges[m.name].map(function(b){return html`<span className="badge chip" key=${b}>${b}</span>`})}</div>`:null}</td>
-       <td className="wins" style=${Object.assign({padding:"10px 8px",textAlign:"center",fontWeight:900,fontSize:18,color:N},serif)}>${m.tw}</td>
-       <td style=${{padding:"10px 8px",textAlign:"center",fontSize:11,color:i===0?GY:RD,fontWeight:700}}>${i===0?"-":topW-m.tw}</td>
-       <td className="gp" style=${{padding:"10px 8px",textAlign:"center",fontSize:12,color:N}}>${m.gp}</td>
-       <td className="pace" style=${{padding:"10px 8px",textAlign:"center",fontSize:12,fontWeight:800,color:O}}>${m.gp?m.pace:"—"}</td>
-       <td style=${{padding:"10px 8px",textAlign:"center",fontSize:11,fontWeight:700,color:m.diff>=0?GR:RD}}>${m.diff>0?"+":""}${m.diff}</td>
-       <td style=${{padding:"10px 8px",fontSize:12}}><${Tm} name=${m.bt} sz=${14} elim=${isElim(m.bt)}></${Tm}> <span style=${{color:GY}}>${m.bw}W</span></td>
+      <table className="st" style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["#","MGR","WINS","GB","GP","PACE","PT DIFF","TOP TEAM"].map(function(hh){return html`<th key=${hh} className="lbl" style=${{padding:"8px",fontSize:11,fontWeight:800,color:hh==="WINS"?"#137338":hh==="PACE"?O:INK,letterSpacing:"0.06em",textTransform:"uppercase",textAlign:hh==="MGR"||hh==="TOP TEAM"?"left":"center"}}>${hh}</th>`})}</tr></thead>
+      <tbody>${ranked.map(function(m,i){return html`<tr key=${m.name} style=${{background:i===0?LO:i%2===0?"#faf8f4":"#fff",borderTop:"1px solid "+LINE}}>
+       <td style=${Object.assign({padding:"6px 8px",textAlign:"center",fontWeight:800,fontSize:15,color:i===0?O:INK},serif)}>${i+1}</td>
+       <td style=${{padding:"6px 8px"}}><div className="mgr-line" style=${{fontWeight:700,fontSize:13,color:lightName(m.name,INK),flexWrap:"nowrap"}}><${Crest} name=${m.name} sz=${18} /><span>${m.name}</span>${m.name===CHAMPS.reg?html`<span title="Defending champ" style=${{marginLeft:4}}>🏆</span>`:null}${badges[m.name].length>1?html`<span className="badge chip chip-sum" title=${badges[m.name].join(" · ")}>${badges[m.name].length}</span>`:null}</div>${badges[m.name].length?html`<div className=${"mgr-badges"+(badges[m.name].length>1?" has-many":"")}>${badges[m.name].map(function(b){return html`<span className="badge chip" key=${b}>${b}</span>`})}</div>`:null}</td>
+       <td className="wins" style=${Object.assign({padding:"6px 8px",textAlign:"center",fontWeight:900,fontSize:18,color:INK},serif)}>${m.tw}</td>
+       <td style=${{padding:"6px 8px",textAlign:"center",fontSize:11,color:i===0?GY:RD,fontWeight:700}}>${i===0?"-":topW-m.tw}</td>
+       <td className="gp" style=${{padding:"6px 8px",textAlign:"center",fontSize:12,color:INK}}>${m.gp}</td>
+       <td className="pace" style=${{padding:"6px 8px",textAlign:"center",fontSize:12,fontWeight:800,color:O}}>${m.gp?m.pace:"—"}</td>
+       <td style=${{padding:"6px 8px",textAlign:"center",fontSize:11,fontWeight:700,color:m.diff>=0?GR:RD}}>${m.diff>0?"+":""}${m.diff}</td>
+       <td style=${{padding:"6px 8px",fontSize:12}}><${Tm} name=${m.bt} sz=${14} elim=${isElim(m.bt)}></${Tm}> <span style=${{color:GY}}>${m.bw}W</span></td>
       </tr>`})}</tbody></table>
      </div>
     </div>
    </${Cd}>
 
    <div className="two" style=${{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
-    <${Cd}><${Hd} r="W3+">🔥 HOT STREAKS</${Hd}><div style=${{padding:"8px 14px"}}>${hot.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-win streaks.</div>`:hot.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
-    <${Cd}><${Hd} r="L3+">🥶 FROZEN TUNDRA</${Hd}><div style=${{padding:"8px 14px"}}>${cold.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-loss streaks.</div>`:cold.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
+    <${Cd}><${Hd} r="W3+">🔥 HOT STREAKS</${Hd}><div style=${{padding:"8px 14px"}}>${hot.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-win streaks.</div>`:hot.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid "+LINE,fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
+    <${Cd}><${Hd} r="L3+">🥶 FROZEN TUNDRA</${Hd}><div style=${{padding:"8px 14px"}}>${cold.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-loss streaks.</div>`:cold.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid "+LINE,fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
    </div>
 
   </div>`:null}
@@ -526,10 +525,10 @@ function App(){
      <span className="mgr-line" style=${{color:"#fff",fontWeight:700,fontSize:13}}><${Crest} name=${m.name} sz=${18} />${m.name} <span className="lbl" style=${{fontSize:9,opacity:.7}}>· Pick ${PICK[m.name]}</span></span>
      <span style=${Object.assign({color:"#fff",fontWeight:900,fontSize:18},serif)}>${m.tw}</span>
     </div>
-    <table style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["TEAM","WINS","W-L-T","STK"].map(function(x){return html`<th key=${x} className="lbl" style=${{padding:"6px 8px",fontSize:8,fontWeight:700,color:N,textAlign:x==="TEAM"?"left":"center"}}>${x}</th>`})}</tr></thead>
-    <tbody>${srt.map(function(t){var v=rec(t);return html`<tr key=${t} style=${{borderTop:"1px solid #EEF2EB"}}>
+    <table style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["TEAM","WINS","W-L-T","STK"].map(function(x){return html`<th key=${x} className="lbl" style=${{padding:"6px 8px",fontSize:11,fontWeight:800,color:INK,letterSpacing:"0.06em",textTransform:"uppercase",textAlign:x==="TEAM"?"left":"center"}}>${x}</th>`})}</tr></thead>
+    <tbody>${srt.map(function(t){var v=rec(t);return html`<tr key=${t} style=${{borderTop:"1px solid "+LINE}}>
      <td style=${{padding:"7px 8px",fontSize:13}}><${Tm} name=${t} elim=${isElim(t)}></${Tm}></td>
-     <td style=${Object.assign({padding:"7px 8px",fontSize:14,textAlign:"center",fontWeight:900,color:N},serif)}>${v.w}</td>
+     <td style=${Object.assign({padding:"7px 8px",fontSize:14,textAlign:"center",fontWeight:900,color:INK},serif)}>${v.w}</td>
      <td style=${{padding:"7px 8px",fontSize:12,textAlign:"center",color:GY}}>${wlt(v)}</td>
      <td style=${{padding:"7px 8px",textAlign:"center"}}><${Stk} v=${v.stk}></${Stk}></td>
     </tr>`})}</tbody></table>
@@ -539,10 +538,10 @@ function App(){
   ${tab==="draft"?html`<div style=${{animation:"fadeIn .25s"}}><${Cd}>
    <${Hd} r="LOCKED · SNAKE · 8 RDS">${SEASON} DRAFT · ${DRAFT_DATE.toUpperCase()}</${Hd}>
    <div className="draft-scroll"><table className="dt" style=${{width:"100%",minWidth:460}}><thead><tr style=${{background:LN}}>
-    <th className="lbl" style=${{padding:"8px",fontSize:8,width:34,color:N}}>RD</th>
-    ${order.map(function(m){return html`<th key=${m} className="lbl" style=${{padding:"8px",fontSize:9,fontWeight:800,color:lightName(m,N),textAlign:"left"}}><span className="mgr-line"><${Crest} name=${m} sz=${16} />${m}</span> <span style=${{color:GY,fontWeight:600}}>#${PICK[m]}</span></th>`})}
+    <th className="lbl" style=${{padding:"8px",fontSize:11,width:34,fontWeight:800,letterSpacing:"0.06em",textTransform:"uppercase",color:INK}}>RD</th>
+    ${order.map(function(m){return html`<th key=${m} className="lbl" style=${{padding:"8px",fontSize:11,fontWeight:800,letterSpacing:"0.06em",textTransform:"uppercase",color:lightName(m,INK),textAlign:"left"}}><span className="mgr-line"><${Crest} name=${m} sz=${16} />${m}</span> <span style=${{color:GY,fontWeight:600}}>#${PICK[m]}</span></th>`})}
    </tr></thead><tbody>
-    ${rounds.map(function(row,ri){return html`<tr key=${ri} style=${{borderTop:"1px solid #EEF2EB",background:ri%2?"#FAFBF8":"#fff"}}>
+    ${rounds.map(function(row,ri){return html`<tr key=${ri} style=${{borderTop:"1px solid "+LINE,background:ri%2?"#faf8f4":"#fff"}}>
      <td style=${{padding:"8px",textAlign:"center",fontWeight:800,fontSize:12,color:O}}>${ri+1}${ri%2===0?"→":"←"}</td>
      ${row.map(function(c){var v=rec(c.t);return html`<td key=${c.m} style=${{padding:"8px",fontSize:12}}><div style=${{display:"flex",alignItems:"center",justifyContent:"space-between",gap:4}}><span><span className="lbl" style=${{fontSize:8,color:GY,marginRight:4}}>${c.pick}</span><${Tm} name=${c.t} sz=${14} elim=${isElim(c.t)}></${Tm}></span><span className="lbl" style=${{fontSize:9,color:GY,fontWeight:700}}>${v.w}W</span></div></td>`})}
     </tr>`})}
@@ -552,7 +551,7 @@ function App(){
      <h2>ROUND ${ri+1} ${ri%2===0?"→":"←"}</h2>
      <div className="draft-grid">
       ${row.map(function(c){var v=rec(c.t);return html`<div className="draft-pick" key=${c.m}>
-       <div className="meta"><span className="mgr-line" style=${{color:lightName(c.m,"#0E3B22")}}><${Crest} name=${c.m} sz=${16} />${c.m}</span><span>#${c.pick}</span></div>
+       <div className="meta"><span className="mgr-line" style=${{color:lightName(c.m,INK)}}><${Crest} name=${c.m} sz=${16} />${c.m}</span><span>#${c.pick}</span></div>
        <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",gap:6}}>
         <${Tm} name=${c.t} sz=${16} elim=${isElim(c.t)}></${Tm}>
         <span style=${{fontWeight:800,color:GY,fontSize:12}}>${v.w}W</span>
@@ -567,8 +566,8 @@ function App(){
    <div className="divs" style=${{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
     ${DIVS.map(function(d){var srt=[].concat(d.teams).sort(function(a,b){var A=rec(a),B=rec(b);return B.w-A.w||gp(a)-gp(b)});return html`<${Cd} key=${d.name}>
      <${Hd} r=${d.conf}>${d.name.toUpperCase()}</${Hd}>
-     <div className="nfl-d"><table style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["TEAM","MGR","GP","W","L","T","DIFF"].map(function(x){return html`<th key=${x} className="lbl" style=${{padding:"6px",fontSize:8,fontWeight:700,color:N,textAlign:x==="TEAM"||x==="MGR"?"left":"center"}}>${x}</th>`})}</tr></thead>
-     <tbody>${srt.map(function(t,i){var v=rec(t),df=v.pf-v.pa;return html`<tr key=${t} style=${{borderTop:i===1?"2px dashed #B9C8B3":"1px solid #EEF2EB",background:i===0?LO:"#fff"}}>
+     <div className="nfl-d"><table style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["TEAM","MGR","GP","W","L","T","DIFF"].map(function(x){return html`<th key=${x} className="lbl" style=${{padding:"6px",fontSize:11,fontWeight:800,color:INK,letterSpacing:"0.06em",textTransform:"uppercase",textAlign:x==="TEAM"||x==="MGR"?"left":"center"}}>${x}</th>`})}</tr></thead>
+     <tbody>${srt.map(function(t,i){var v=rec(t),df=v.pf-v.pa;return html`<tr key=${t} style=${{borderTop:i===1?"2px dashed #d9d0c0":"1px solid "+LINE,background:i===0?LO:"#fff"}}>
       <td style=${{padding:"6px",fontSize:12}}><${Tm} name=${t} sz=${14} elim=${isElim(t)}></${Tm}></td>
       <td className="lbl" style=${{padding:"6px",fontSize:9,color:lightName(getOwner(t),O),fontWeight:700}}><span className="mgr-line"><${Crest} name=${getOwner(t)} sz=${14} />${getOwner(t)}</span></td>
       <td style=${{padding:"6px",fontSize:12,textAlign:"center"}}>${gp(t)}</td>
@@ -577,7 +576,7 @@ function App(){
       <td style=${{padding:"6px",fontSize:12,textAlign:"center"}}>${v.t}</td>
       <td style=${{padding:"6px",fontSize:12,textAlign:"center",color:df>=0?GR:RD}}>${df>0?"+":""}${df}</td>
      </tr>`})}</tbody></table></div>
-     <div className="nfl-m">${srt.map(function(t,i){var v=rec(t),df=v.pf-v.pa;return html`<div key=${t} className="nfl-row" style=${{borderTop:i===1?"2px dashed #B9C8B3":"1px solid #EEF2EB",background:i===0?LO:"#fff"}}>
+     <div className="nfl-m">${srt.map(function(t,i){var v=rec(t),df=v.pf-v.pa;return html`<div key=${t} className="nfl-row" style=${{borderTop:i===1?"2px dashed #d9d0c0":"1px solid "+LINE,background:i===0?LO:"#fff"}}>
       <div style=${{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}>
        <${Tm} name=${t} sz=${16} elim=${isElim(t)}></${Tm}>
        <span style=${{fontWeight:800,fontSize:13}}>${wlt(v)}</span>
@@ -595,22 +594,22 @@ function App(){
 
   ${tab==="history"?html`<div style=${{animation:"fadeIn .25s"}}>
    <div className="prizes" style=${{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
-    <div style=${{flex:1,minWidth:160,background:LO,borderRadius:8,padding:"14px",border:"1px solid #E9D3BC"}}>
-     <div className="lbl" style=${{fontSize:8,color:O,fontWeight:700,letterSpacing:1}}>2025 REG CHAMP</div>
-     <div style=${Object.assign({fontSize:24,fontWeight:900,color:N},serif)}>🏆 Rippe</div>
+    <div style=${{flex:1,minWidth:160,background:"#fff",borderRadius:8,padding:"14px",border:"1px solid "+LINE}}>
+     <div className="lbl" style=${{fontSize:11,color:O,fontWeight:800,letterSpacing:"0.06em",textTransform:"uppercase"}}>2025 REG CHAMP</div>
+     <div style=${Object.assign({fontSize:24,fontWeight:900,color:INK},serif)}>🏆 Rippe</div>
      <div className="lbl" style=${{fontSize:10,color:GY}}>83 wins · won by 11</div>
     </div>
-    <div style=${{flex:1,minWidth:160,background:"#ECF7EE",borderRadius:8,padding:"14px",border:"1px solid #BBE0C3"}}>
-     <div className="lbl" style=${{fontSize:8,color:GR,fontWeight:700,letterSpacing:1}}>SUPER BOWL LX</div>
-     <div style=${Object.assign({fontSize:24,fontWeight:900,color:N},serif)}>🏈 Rippe</div>
+    <div style=${{flex:1,minWidth:160,background:"#fff",borderRadius:8,padding:"14px",border:"1px solid "+LINE}}>
+     <div className="lbl" style=${{fontSize:11,color:GR,fontWeight:800,letterSpacing:"0.06em",textTransform:"uppercase"}}>SUPER BOWL LX</div>
+     <div style=${Object.assign({fontSize:24,fontWeight:900,color:INK},serif)}>🏈 Rippe</div>
      <div className="lbl" style=${{fontSize:10,color:GY,display:"flex",alignItems:"center",gap:4}}><${Tm} name="Seahawks" sz=${14} elim=${false}></${Tm}> Champions</div>
     </div>
    </div>
    <${Cd} s=${{marginBottom:16}}><${Hd} r="FINAL">2025 FINAL STANDINGS</${Hd}>
-    ${HIST.mgrs.map(function(m,i){return html`<div key=${m.name} style=${{padding:"12px 16px",borderTop:i?"1px solid #EEF2EB":"none",background:i===0?LO:"#fff"}}>
+    ${HIST.mgrs.map(function(m,i){return html`<div key=${m.name} style=${{padding:"12px 16px",borderTop:i?"1px solid "+LINE:"none",background:i===0?LO:"#fff"}}>
      <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:8}}>
-      <span className="mgr-line" style=${Object.assign({fontWeight:900,fontSize:15,color:lightName(m.name,N)},serif)}>${i+1}. <${Crest} name=${m.name} sz=${18} />${m.name}</span>
-      <span style=${Object.assign({fontWeight:900,fontSize:18,color:i===0?O:N},serif)}>${m.tw} <span className="lbl" style=${{fontSize:10,color:GY,fontFamily:"inherit"}}>${i===0?"":"(-"+(HIST.mgrs[0].tw-m.tw)+")"}</span></span>
+      <span className="mgr-line" style=${Object.assign({fontWeight:900,fontSize:15,color:lightName(m.name,INK)},serif)}>${i+1}. <${Crest} name=${m.name} sz=${18} />${m.name}</span>
+      <span style=${Object.assign({fontWeight:900,fontSize:18,color:i===0?O:INK},serif)}>${m.tw} <span className="lbl" style=${{fontSize:10,color:GY,fontFamily:"inherit"}}>${i===0?"":"(-"+(HIST.mgrs[0].tw-m.tw)+")"}</span></span>
      </div>
      <div style=${{display:"flex",flexWrap:"wrap",gap:"4px 12px"}}>${m.teams.map(function(t){return html`<span key=${t[0]} className="lbl" style=${{fontSize:10}}><${Tm} name=${t[0]} sz=${12} elim=${false}></${Tm}> <b>${t[1]}</b></span>`})}</div>
     </div>`})}
@@ -618,8 +617,8 @@ function App(){
   </div>`:null}
 
   ${tab==="rules"?html`<div style=${{animation:"fadeIn .25s"}}><${Cd} s=${{marginBottom:16}}><${Hd}>RULES</${Hd}><div style=${{padding:"16px"}}>
-   <div style=${Object.assign({fontSize:14,fontWeight:900,color:N,marginBottom:12},serif)}>WINS ARE ALL THAT MATTER</div>
-   ${[["THE GAME","4 managers. 8 NFL teams each. Most regular-season wins takes it."],["DRAFT","Snake. 8 rounds. All 32 teams. "+DRAFT_DATE+". Order: Swaggy, G$, Gainzy, Rippe."],["SCORING","A regular-season win counts as 1. Losses, ties, and playoffs do not."],["TIEBREAKER","Tied on wins: the best single team takes it."],["FREE","No buy-in. No prizes. Most wins takes the league."]].map(function(x){return html`<div key=${x[0]} style=${{marginBottom:12}}><div className="lbl" style=${{fontSize:9,fontWeight:800,color:O,letterSpacing:1}}>${x[0]}</div><div style=${{fontSize:13,color:N,lineHeight:1.5}}>${x[1]}</div></div>`})}
+   <div style=${Object.assign({fontSize:14,fontWeight:900,color:INK,marginBottom:12},serif)}>WINS ARE ALL THAT MATTER</div>
+   ${[["THE GAME","4 managers. 8 NFL teams each. Most regular-season wins takes it."],["DRAFT","Snake. 8 rounds. All 32 teams. "+DRAFT_DATE+". Order: Swaggy, G$, Gainzy, Rippe."],["SCORING","A regular-season win counts as 1. Losses, ties, and playoffs do not."],["TIEBREAKER","Tied on wins: the best single team takes it."],["FREE","No buy-in. No prizes. Most wins takes the league."]].map(function(x){return html`<div key=${x[0]} style=${{marginBottom:12}}><div className="lbl" style=${{fontSize:11,fontWeight:800,color:O,letterSpacing:"0.06em",textTransform:"uppercase"}}>${x[0]}</div><div style=${{fontSize:13,color:INK,lineHeight:1.5}}>${x[1]}</div></div>`})}
   </div></${Cd}></div>`:null}
  </div>
  <div className="lbl" style=${{textAlign:"center",padding:"10px 12px 14px",fontSize:12,color:GY}}>NFL Team League ${SEASON} · Champ: <span style=${{color:"#6B4FB3"}}>Rippe</span></div>`:null}
