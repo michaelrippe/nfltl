@@ -205,7 +205,7 @@ function Tm(p){
  </span>`;
 }
 function Hd(p){
- return html`<div style=${{background:N,padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+ return html`<div className="sec-hd">
   <span className="lbl" style=${{color:"#fff",fontSize:12,fontWeight:700}}>${p.children}</span>
   ${p.r?html`<span className="lbl" style=${{color:TAN,fontSize:10,fontWeight:700}}>${p.r}</span>`:null}
  </div>`;
@@ -451,7 +451,6 @@ function App(){
    })}
   </div>
  </div>`:null}
- <div style=${{background:O,padding:"0 20px"}}><div className="laces"></div></div>
 
  <div className="cnt" style=${{maxWidth:1060,margin:"0 auto",padding:"14px"}}>
   <div data-phase=${src.phase} data-locked=${locked?"1":"0"} style=${{background:"linear-gradient(90deg,"+N+",#1F5135)",borderRadius:8,padding:"10px 16px",marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
@@ -485,14 +484,6 @@ function App(){
   </div>`:null}
 
   ${tab==="standings"?html`<div style=${{animation:"fadeIn .25s"}}>
-   <div className="prizes" style=${{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
-    ${[["Reg season","$150","$50 in · most wins"],["Super Bowl","$75","$25 in · own the champ"],["Leader",ranked[0].name,ranked[0].tw+" wins"]].map(function(x){return html`<div key=${x[0]} style=${{flex:1,minWidth:120,background:"#fff",borderRadius:8,padding:"12px",border:"1px solid #E2E8DF",borderTop:"3px solid "+O}}>
-     <div className="lbl" style=${{fontSize:8,color:GY,fontWeight:600,letterSpacing:1,textTransform:"uppercase"}}>${x[0]}</div>
-     <div className=${x[0]==="Leader"?"mgr-line":""} style=${Object.assign({fontSize:20,fontWeight:900,color:x[0]==="Leader"?lightName(x[1],N):N},serif)}>${x[0]==="Leader"?html`<${Crest} name=${x[1]} sz=${22} />`:null}${x[1]}</div>
-     <div className="lbl" style=${{fontSize:9,color:GY}}>${x[2]}</div>
-    </div>`})}
-   </div>
-
    <${Cd} s=${{marginBottom:16}}><div style=${{padding:"12px 16px"}}>
     <div style=${{display:"flex",justifyContent:"space-between",marginBottom:8,gap:8}}>
      <span className="lbl" style=${{fontSize:9,fontWeight:700,color:N,letterSpacing:1}}>SEASON PROGRESS</span>
@@ -504,7 +495,7 @@ function App(){
 
    <${Cd} s=${{marginBottom:16}}>
     <div ref=${sRef}>
-     <div style=${{background:N,padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:6}}>
+     <div className="sec-hd">
       <span className="lbl" style=${{color:"#fff",fontSize:12,fontWeight:700}}>LEAGUE STANDINGS · ${SEASON}</span>
       <button className="share-btn" onClick=${share}>${sharePhase==="working"?"SAVING":"SHARE"}</button>
      </div>
@@ -540,12 +531,6 @@ function App(){
     <button className="reset-btn" onClick=${function(){setBoost({})}}>RESET</button>
    </div></${Cd}>
 
-   <${Cd} s=${{marginBottom:16}}><${Hd} r="$75">SUPER BOWL LXI</${Hd}><div style=${{padding:"12px 16px"}}>
-    <div className="lbl" style=${{fontSize:12,color:GY,marginBottom:10,lineHeight:1.45}}>Top team by wins. Own the champ, take $75.</div>
-    ${ranked.map(function(m){var top=[].concat(m.teams).sort(function(a,b){return rec(b).w-rec(a).w||gp(a)-gp(b)})[0];var v=rec(top);return html`<div key=${m.name} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}>
-     <span className="mgr-line" style=${{fontWeight:700,color:lightName(m.name,N),minWidth:88}}><${Crest} name=${m.name} sz=${16} />${m.name}</span><${Tm} name=${top} elim=${isElim(top)}></${Tm}><span style=${Object.assign({fontWeight:900,fontSize:14,color:N},serif)}>${v.w} <span className="lbl" style=${{fontSize:9,color:GY,fontFamily:"inherit"}}>WINS</span></span>
-    </div>`})}
-   </div></${Cd}>
   </div>`:null}
 
   ${tab==="rosters"?html`<div className="rosters" style=${{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:12,animation:"fadeIn .25s"}}>
@@ -626,15 +611,15 @@ function App(){
     <div style=${{flex:1,minWidth:160,background:LO,borderRadius:8,padding:"14px",border:"1px solid #E9D3BC"}}>
      <div className="lbl" style=${{fontSize:8,color:O,fontWeight:700,letterSpacing:1}}>2025 REG CHAMP</div>
      <div style=${Object.assign({fontSize:24,fontWeight:900,color:N},serif)}>🏆 Rippe</div>
-     <div className="lbl" style=${{fontSize:10,color:GY}}>83 wins · won by 11 · $150</div>
+     <div className="lbl" style=${{fontSize:10,color:GY}}>83 wins · won by 11</div>
     </div>
     <div style=${{flex:1,minWidth:160,background:"#ECF7EE",borderRadius:8,padding:"14px",border:"1px solid #BBE0C3"}}>
      <div className="lbl" style=${{fontSize:8,color:GR,fontWeight:700,letterSpacing:1}}>SUPER BOWL LX</div>
      <div style=${Object.assign({fontSize:24,fontWeight:900,color:N},serif)}>🏈 Rippe</div>
-     <div className="lbl" style=${{fontSize:10,color:GY,display:"flex",alignItems:"center",gap:4}}><${Tm} name="Seahawks" sz=${14} elim=${false}></${Tm}> Champions · $75</div>
+     <div className="lbl" style=${{fontSize:10,color:GY,display:"flex",alignItems:"center",gap:4}}><${Tm} name="Seahawks" sz=${14} elim=${false}></${Tm}> Champions</div>
     </div>
    </div>
-   <${Cd} s=${{marginBottom:16}}><${Hd} r="FINAL · RIPPE SWEPT BOTH POTS">2025 FINAL STANDINGS</${Hd}>
+   <${Cd} s=${{marginBottom:16}}><${Hd} r="FINAL">2025 FINAL STANDINGS</${Hd}>
     ${HIST.mgrs.map(function(m,i){return html`<div key=${m.name} style=${{padding:"12px 16px",borderTop:i?"1px solid #EEF2EB":"none",background:i===0?LO:"#fff"}}>
      <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:8}}>
       <span className="mgr-line" style=${Object.assign({fontWeight:900,fontSize:15,color:lightName(m.name,N)},serif)}>${i+1}. <${Crest} name=${m.name} sz=${18} />${m.name}</span>
@@ -647,10 +632,10 @@ function App(){
 
   ${tab==="rules"?html`<div style=${{animation:"fadeIn .25s"}}><${Cd} s=${{marginBottom:16}}><${Hd}>RULES</${Hd}><div style=${{padding:"16px"}}>
    <div style=${Object.assign({fontSize:14,fontWeight:900,color:N,marginBottom:12},serif)}>WINS ARE ALL THAT MATTER</div>
-   ${[["THE GAME","4 managers. 8 NFL teams each. Most regular-season wins takes it."],["DRAFT","Snake. 8 rounds. All 32 teams. "+DRAFT_DATE+". Order: Swaggy, G$, Gainzy, Rippe."],["SCORING","A regular-season win counts as 1. Losses, ties, and playoffs do not."],["TIEBREAKER","Tied on wins: the best single team takes it."],["REG SEASON POT","$50 in. Most wins after Week 18 takes $150."],["SUPER BOWL","$25 in. Draft the Super Bowl LXI champ, take $75."]].map(function(x){return html`<div key=${x[0]} style=${{marginBottom:12}}><div className="lbl" style=${{fontSize:9,fontWeight:800,color:O,letterSpacing:1}}>${x[0]}</div><div style=${{fontSize:13,color:N,lineHeight:1.5}}>${x[1]}</div></div>`})}
+   ${[["THE GAME","4 managers. 8 NFL teams each. Most regular-season wins takes it."],["DRAFT","Snake. 8 rounds. All 32 teams. "+DRAFT_DATE+". Order: Swaggy, G$, Gainzy, Rippe."],["SCORING","A regular-season win counts as 1. Losses, ties, and playoffs do not."],["TIEBREAKER","Tied on wins: the best single team takes it."],["FREE","No buy-in. No prizes. Most wins takes the league."]].map(function(x){return html`<div key=${x[0]} style=${{marginBottom:12}}><div className="lbl" style=${{fontSize:9,fontWeight:800,color:O,letterSpacing:1}}>${x[0]}</div><div style=${{fontSize:13,color:N,lineHeight:1.5}}>${x[1]}</div></div>`})}
   </div></${Cd}></div>`:null}
  </div>
- <div className="lbl" style=${{textAlign:"center",padding:"10px 12px 14px",fontSize:12,color:GY}}>NFL Team League ${SEASON} · Champ: <span style=${{color:"#6B4FB3"}}>Rippe</span> · SB: <span style=${{color:"#6B4FB3"}}>Rippe</span> (Seahawks)</div>`:null}
+ <div className="lbl" style=${{textAlign:"center",padding:"10px 12px 14px",fontSize:12,color:GY}}>NFL Team League ${SEASON} · Champ: <span style=${{color:"#6B4FB3"}}>Rippe</span></div>`:null}
  </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);

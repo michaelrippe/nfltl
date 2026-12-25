@@ -39,8 +39,12 @@ body{font-family:'Libre Franklin',sans-serif;background:#F6F7F2;color:#0E3B22}
 button{cursor:pointer;font-family:inherit;border:none;background:none}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #7C4A21;outline-offset:2px}
-.tl-hub{display:inline-flex;align-items:center;min-height:24px;margin:0 0 4px;color:#F6F7F2;font-size:12px;font-weight:800;letter-spacing:.02em;line-height:1;text-decoration:none}
+.tl-hub{display:inline-flex;align-items:center;min-height:24px;margin:0 0 6px;color:#F6F7F2;font-size:12px;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none}
 .tl-hub:hover{color:#E2B07A}
+.play-badge{display:block;width:max-content;margin:0 0 6px;background:#D23E00;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:3px;line-height:1}
+.champ-line{color:#E2B07A;font-size:12px;font-weight:800;letter-spacing:.02em}
+.est{margin-top:3px;color:#F6F7F2;font-size:11px;font-weight:700;letter-spacing:.04em}
+.hdr{border-bottom:2px solid #E2B07A}
 input{font-family:inherit}
 table{border-collapse:collapse}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
@@ -48,7 +52,6 @@ table{border-collapse:collapse}
 .turf{background:
   repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 72px),
   repeating-linear-gradient(90deg,#14532D 0 36px,#166534 36px 72px)}
-.laces{height:4px;background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 18px);opacity:.55}
 .field{position:relative;background:repeating-linear-gradient(90deg,#E4ECE1 0 9.9%,#C9D8C4 9.9% 10%);border-radius:10px;height:10px}
 .tabs{display:flex;flex-wrap:wrap;margin-top:10px}
 .tabs button{color:#fffa;padding:7px 16px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:5px 5px 0 0}
@@ -80,7 +83,8 @@ table{border-collapse:collapse}
 .chip{color:#7C4A21;background:#F3E5D6;padding:2px 6px;border-radius:3px}
 .mgr-badges{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
 .chip-sum{display:none}
-.share-btn{background:#7C4A21;color:#fff;border-radius:6px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.share-btn{background:#7C4A21;color:#fff;border-radius:6px;padding:0 12px;min-height:32px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.sec-hd{background:#0E3B22;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
 .alert{background:#FEF3C7;border:1px solid #E8B15A;border-radius:8px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .alert strong{display:block;font-size:14px;color:#7C4A21}
 .alert p{font-size:13px;color:#5C3A1A;line-height:1.45;margin-top:4px;max-width:640px}
@@ -106,7 +110,7 @@ table{border-collapse:collapse}
   --tl-join-fg:#0E3B22;
   --tl-join-accent:#7C4A21;
   --tl-join-border:#E2B07A;
-  --tl-join-h:25px;
+  --tl-join-h:32px;
   position:absolute;z-index:6;display:flex;align-items:center;flex-wrap:nowrap;gap:6px;box-sizing:border-box;
   width:max-content;max-width:100%;margin:0;padding:3px 3px 3px 12px;
   background:var(--tl-join-bg);color:var(--tl-join-fg);border:1px solid var(--tl-join-border);border-radius:999px;
@@ -140,6 +144,10 @@ table{border-collapse:collapse}
 .hdr.tl-join-pad{padding-bottom:48px!important}
 }
 /* TL-JOIN-BAR END */
+@media(min-width:641px){
+.hdr{padding-bottom:0!important}
+.tabs button{height:32px;min-height:32px;padding:0 14px;font-size:11px;line-height:1;display:inline-flex;align-items:center;border-radius:6px 6px 0 0}
+}
 @media(max-width:640px){
 .hdr{padding:14px 12px 10px!important}
 .hdr-row{flex-direction:column!important;align-items:flex-start!important;gap:6px}
@@ -176,12 +184,12 @@ table{border-collapse:collapse}
  <div class="hdr-row" style="display:flex;justify-content:space-between;align-items:flex-end">
   <div>
    <a class="tl-hub" href="https://playteamleague.com">← All Leagues</a>
-   <div class="lbl" style="color:#E2B07A;font-size:9px;font-weight:700;letter-spacing:3px">PLAY</div>
+   <div class="play-badge">PLAY</div>
    <h1 style="color:#fff;font-size:28px;font-weight:900;line-height:1.1;font-family:'Playfair Display',serif">NFL Team League <span style="color:#E2B07A">2026</span></h1>
   </div>
   <div style="text-align:right">
-   <div class="lbl mgr-line" style="color:#E2B07A;font-size:10px;font-weight:700;justify-content:flex-end"><span class="crest" role="img" aria-label="Rippe" style="width:16px;height:18px;color:#1A1408"><svg viewBox="0 0 64 72" width="16" height="18" aria-hidden="true"><path d="M32 2 L58 14 V38 C58 54 46 66 32 70 C18 66 6 54 6 38 V14 Z" fill="#C4B5E8"></path><path d="M32 8 L52 18 V38 C52 51 43 61 32 64 C21 61 12 51 12 38 V18 Z" fill="none" stroke="#1A1408" stroke-opacity="0.55" stroke-width="2"></path></svg><span class="crest-mono" style="font-size:10px">R</span></span>DEFENDING CHAMP: RIPPE</div>
-   <div class="lbl mgr-line" style="font-size:9px;color:#fff9;margin-top:2px;justify-content:flex-end"><span class="crest" role="img" aria-label="Rippe" style="width:14px;height:16px;color:#1A1408"><svg viewBox="0 0 64 72" width="14" height="16" aria-hidden="true"><path d="M32 2 L58 14 V38 C58 54 46 66 32 70 C18 66 6 54 6 38 V14 Z" fill="#C4B5E8"></path><path d="M32 8 L52 18 V38 C52 51 43 61 32 64 C21 61 12 51 12 38 V18 Z" fill="none" stroke="#1A1408" stroke-opacity="0.55" stroke-width="2"></path></svg><span class="crest-mono" style="font-size:10px">R</span></span>SB bet: Rippe · Seahawks</div>
+   <div class="champ-line">Defending champ · Rippe</div>
+   <div class="est">Est. 2025</div>
    <div id="tl-join-slot"></div>
   </div>
  </div>
