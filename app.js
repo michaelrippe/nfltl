@@ -111,6 +111,14 @@ function stamp(v){
  if(isNaN(d.getTime()))return String(v);
  return d.toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
 }
+function shortWhen(v){
+ if(v==null||v==="")return "";
+ var d=new Date(v);
+ if(isNaN(d.getTime()))return String(v);
+ var time=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+ if(d.toDateString()===new Date().toDateString())return "Updated "+time;
+ return "Updated "+d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+time;
+}
 function normalize(records){
  if(!records)return null;
  var o={};
@@ -240,8 +248,6 @@ function App(){
  var src=srcState[0],setSrc=srcState[1];
  var sheetState=h(false);
  var sheetReady=sheetState[0],setSheetReady=sheetState[1];
- var boostState=h({});
- var boost=boostState[0],setBoost=boostState[1];
  var shareState=h("idle");
  var sharePhase=shareState[0],setShare=shareState[1];
  var sRef=r(null);
@@ -352,8 +358,7 @@ function App(){
   var t=ROSTERS[i],tw=0,g=0,bt="",bw=-1,diff=0;
   t.forEach(function(x){var v=rec(x);tw+=v.w;g+=gp(x);diff+=v.pf-v.pa;if(v.w>bw){bw=v.w;bt=x}});
   var pace=g>0?Math.round(tw/g*GAMES*8):0;
-  var extra=boost[n]||0;
-  return {name:n,teams:t,tw:tw,gp:g,bt:bt,bw:bw,diff:diff,pace:pace,proj:pace+extra};
+  return {name:n,teams:t,tw:tw,gp:g,bt:bt,bw:bw,diff:diff,pace:pace};
  });
  var ranked=[].concat(mgrs).sort(function(a,b){return b.tw-a.tw||b.bw-a.bw});
  var champs=ranked.filter(function(m){return m.tw===ranked[0].tw&&m.bw===ranked[0].bw});
@@ -409,6 +414,9 @@ function App(){
   :src.phase==="live"?"Updated "+stamp(src.at)+" · every 5 min"
   :"As of "+stamp(src.at);
  var seasonLine=locked?"2026 final":"Week "+week;
+ var when=src.error&&!src.trusted?"Snapshot · "+BASE_DATE
+  :src.phase==="checking"&&!src.trusted?"Checking"
+  :shortWhen(src.at);
 
  var order=[].concat(MNAMES).sort(function(a,b){return PICK[a]-PICK[b]});
  var rounds=[];
@@ -452,18 +460,16 @@ function App(){
   </div>
  </div>`:null}
 
- <div className="cnt" style=${{maxWidth:1060,margin:"0 auto",padding:"14px"}}>
-  <div data-phase=${src.phase} data-locked=${locked?"1":"0"} style=${{background:"linear-gradient(90deg,"+N+",#1F5135)",borderRadius:8,padding:"10px 16px",marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
-   <div style=${{display:"flex",alignItems:"center",gap:8}}>
-    <span className="pill" style=${{background:badge[1]}}>${badge[0]}</span>
-    <span className="status-line">${seasonLine}</span>
-   </div>
-   <div style=${{display:"flex",alignItems:"center",gap:8}}>
-    <span className="status-sub">${sub}</span>
-    ${badge[0]==="LIVE"?html`<span style=${{display:"inline-block",width:8,height:8,borderRadius:"50%",background:"#4ADE80",animation:"pulse 2s infinite"}}></span>`:null}
-   </div>
+ <div className="status-strip" data-phase=${src.phase} data-locked=${locked?"1":"0"}>
+  <div className="status-strip-phase"><span className=${"status-dot"+(badge[0]==="LIVE"?" live":"")} aria-hidden="true"></span><span>${badge[0]} · ${seasonLine}</span></div>
+  <div className="status-strip-mid">
+   <div className="status-track" role="progressbar" aria-label="Season progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(progress)}><div className="status-fill" style=${{width:progress+"%"}}></div></div>
+   <span className="status-pct">${Math.round(progress)}%</span>
   </div>
+  <div className="status-strip-time">${when}</div>
+ </div>
 
+ <div className="cnt" style=${{maxWidth:1060,margin:"0 auto",padding:"14px"}}>
   ${src.error?html`<div className="alert" role="alert">
    <div>
     <strong>${src.trusted?"Standings are stale":"ESPN unavailable"}</strong>
@@ -484,15 +490,6 @@ function App(){
   </div>`:null}
 
   ${tab==="standings"?html`<div style=${{animation:"fadeIn .25s"}}>
-   <${Cd} s=${{marginBottom:16}}><div style=${{padding:"12px 16px"}}>
-    <div style=${{display:"flex",justifyContent:"space-between",marginBottom:8,gap:8}}>
-     <span className="lbl" style=${{fontSize:9,fontWeight:700,color:N,letterSpacing:1}}>SEASON PROGRESS</span>
-     <span className="lbl" style=${{fontSize:9,fontWeight:700,color:O}}>${progress.toFixed(1)}% · ${Math.round(totalGP/32*10)/10} avg GP</span>
-    </div>
-    <div className="field"><div style=${{background:"linear-gradient(90deg,#166534,"+GR+")",width:progress+"%",height:"100%",borderRadius:10}}></div><span style=${{position:"absolute",top:-6,left:"min("+progress+"%, calc(100% - 10px))",transform:"translateX(-50%)",fontSize:16,lineHeight:1}}>🏈</span></div>
-    <div className="lbl" style=${{display:"flex",justifyContent:"space-between",marginTop:6,fontSize:8,color:GY,fontWeight:700}}><span>KICKOFF</span><span>HALFWAY</span><span>WEEK 18</span></div>
-   </div></${Cd}>
-
    <${Cd} s=${{marginBottom:16}}>
     <div ref=${sRef}>
      <div className="sec-hd">
@@ -501,14 +498,14 @@ function App(){
      </div>
      ${sharePhase==="error"?html`<div className="lbl" style=${{background:"#FEF3C7",color:O,padding:"8px 16px",fontSize:12,fontWeight:700}}>Image failed. Try again.</div>`:null}
      <div style=${{overflowX:"auto"}}>
-      <table className="st" style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["#","MGR","WINS","GB","GP","PACE","PT DIFF","TOP TEAM"].map(function(hh){return html`<th key=${hh} className="lbl" style=${{padding:"8px",fontSize:8,fontWeight:800,color:hh==="WINS"?"#137338":hh==="PACE"?O:N,letterSpacing:1,textAlign:hh==="MGR"||hh==="TOP TEAM"?"left":"center"}}>${hh}</th>`})}</tr></thead>
+      <table className="st" style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["#","MGR","WINS","GB","GP","Pace","PT DIFF","TOP TEAM"].map(function(hh){return html`<th key=${hh} className="lbl" style=${{padding:"8px",fontSize:8,fontWeight:800,color:hh==="WINS"?"#137338":hh==="Pace"?O:N,letterSpacing:1,textAlign:hh==="MGR"||hh==="TOP TEAM"?"left":"center"}}>${hh}</th>`})}</tr></thead>
       <tbody>${ranked.map(function(m,i){return html`<tr key=${m.name} style=${{background:i===0?LO:i%2===0?"#FAFBF8":"#fff",borderTop:"1px solid #EEF2EB"}}>
        <td style=${Object.assign({padding:"10px 8px",textAlign:"center",fontWeight:800,fontSize:15,color:i===0?O:N},serif)}>${i+1}</td>
        <td style=${{padding:"10px 8px"}}><div className="mgr-line" style=${{fontWeight:700,fontSize:13,color:lightName(m.name,N),flexWrap:"nowrap"}}><${Crest} name=${m.name} sz=${18} /><span>${m.name}</span>${m.name===CHAMPS.reg?html`<span title="Defending champ" style=${{marginLeft:4}}>🏆</span>`:null}${badges[m.name].length>1?html`<span className="badge chip chip-sum" title=${badges[m.name].join(" · ")}>${badges[m.name].length}</span>`:null}</div>${badges[m.name].length?html`<div className=${"mgr-badges"+(badges[m.name].length>1?" has-many":"")}>${badges[m.name].map(function(b){return html`<span className="badge chip" key=${b}>${b}</span>`})}</div>`:null}</td>
        <td className="wins" style=${Object.assign({padding:"10px 8px",textAlign:"center",fontWeight:900,fontSize:18,color:N},serif)}>${m.tw}</td>
        <td style=${{padding:"10px 8px",textAlign:"center",fontSize:11,color:i===0?GY:RD,fontWeight:700}}>${i===0?"-":topW-m.tw}</td>
        <td className="gp" style=${{padding:"10px 8px",textAlign:"center",fontSize:12,color:N}}>${m.gp}</td>
-       <td style=${{padding:"10px 8px",textAlign:"center",fontSize:12,fontWeight:800,color:O}}>${m.pace}</td>
+       <td className="pace" style=${{padding:"10px 8px",textAlign:"center",fontSize:12,fontWeight:800,color:O}}>${m.gp?m.pace:"—"}</td>
        <td style=${{padding:"10px 8px",textAlign:"center",fontSize:11,fontWeight:700,color:m.diff>=0?GR:RD}}>${m.diff>0?"+":""}${m.diff}</td>
        <td style=${{padding:"10px 8px",fontSize:12}}><${Tm} name=${m.bt} sz=${14} elim=${isElim(m.bt)}></${Tm}> <span style=${{color:GY}}>${m.bw}W</span></td>
       </tr>`})}</tbody></table>
@@ -520,16 +517,6 @@ function App(){
     <${Cd}><${Hd} r="W3+">🔥 HOT STREAKS</${Hd}><div style=${{padding:"8px 14px"}}>${hot.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-win streaks.</div>`:hot.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
     <${Cd}><${Hd} r="L3+">🥶 FROZEN TUNDRA</${Hd}><div style=${{padding:"8px 14px"}}>${cold.length===0?html`<div className="lbl" style=${{fontSize:12,color:GY,padding:6}}>No 3-loss streaks.</div>`:cold.slice(0,6).map(function(x){return html`<div key=${x.t} style=${{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #EEF2EB",fontSize:13,gap:8}}><${Tm} name=${x.t} elim=${isElim(x.t)}></${Tm}><span style=${{display:"flex",gap:6,alignItems:"center"}}><span className="lbl mgr-line" style=${{fontSize:9,color:lightName(x.m,O),fontWeight:700}}><${Crest} name=${x.m} sz=${14} />${x.m}</span><${Stk} v=${x.v.stk}></${Stk}></span></div>`})}</div></${Cd}>
    </div>
-
-   <${Cd} s=${{marginBottom:16}}><${Hd} r="SLIDE">PROJECTED WINS</${Hd}><div style=${{padding:"14px 16px"}}>
-    <div className="lbl" style=${{fontSize:12,color:GY,marginBottom:12,lineHeight:1.45}}>Pace over 136 games (8 teams × 17). Slide to add or subtract wins.</div>
-    ${[].concat(mgrs).sort(function(a,b){return b.proj-a.proj}).map(function(m,i){var mx=Math.max.apply(null,mgrs.map(function(z){return z.proj}))||1;return html`<div key=${m.name} style=${{marginBottom:12}}>
-     <div style=${{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:4}}><span className="lbl mgr-line" style=${{fontWeight:700,color:lightName(m.name,N),fontSize:11}}>${i===0?"👑 ":""}<${Crest} name=${m.name} sz=${16} />${m.name}</span><span style=${Object.assign({fontWeight:900,color:i===0?O:N,fontSize:14},serif)}>${m.proj}</span></div>
-     <div style=${{background:"#E4ECE1",borderRadius:6,height:6,marginBottom:6}}><div style=${{width:Math.max(0,m.proj/mx*100)+"%",height:"100%",borderRadius:6,background:i===0?O:"#4B6B57"}}></div></div>
-     <input type="range" min="-15" max="15" value=${boost[m.name]||0} aria-label=${"Adjust "+m.name} onChange=${function(e){var v=+e.target.value;setBoost(function(b){var n=Object.assign({},b);n[m.name]=v;return n})}} style=${{width:"100%",accentColor:O}} />
-    </div>`})}
-    <button className="reset-btn" onClick=${function(){setBoost({})}}>RESET</button>
-   </div></${Cd}>
 
   </div>`:null}
 
