@@ -25,23 +25,25 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.gstatic.com/s/librefranklin/v20/jizDREVItHgc8qDIbSTKq4XkRiUf2zcZiVbJ.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://mlbtl26-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" as="script" crossorigin>
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" as="script" crossorigin>
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js" as="script" crossorigin>
 <link rel="preload" href="/app.js" as="script" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nfl.playteamleague.com/#website","name":"NFL Team League","url":"https://nfl.playteamleague.com/","description":"Play the free NFL friends draft. Four managers pick all 32 teams and the most regular season wins takes the league. Live standings, no entry fee, no prizes.","inLanguage":"en","isAccessibleForFree":true},{"@type":"WebApplication","@id":"https://nfl.playteamleague.com/#app","name":"NFL Team League","url":"https://nfl.playteamleague.com/","description":"Play the free NFL friends draft. Four managers pick all 32 teams and the most regular season wins takes the league. Live standings, no entry fee, no prizes.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true}]}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Libre Franklin',sans-serif;background:#F6F7F2;color:#0E3B22}
+html,body{max-width:100%}
+body{font-family:'Libre Franklin',-apple-system,BlinkMacSystemFont,sans-serif;font-weight:400;background:#f4f1ea;color:#111111}
 button{cursor:pointer;font-family:inherit;border:none;background:none}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #7C4A21;outline-offset:2px}
-.tl-hub{display:inline-flex;align-items:center;min-height:24px;margin:0 0 6px;color:#F6F7F2;font-size:12px;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none}
+.tl-hub{display:inline-flex;align-items:center;min-height:24px;margin:0 0 6px;color:#F6F7F2;font-size:12px;font-weight:600;letter-spacing:.01em;line-height:1;text-decoration:none}
 .tl-hub:hover{color:#E2B07A}
-.play-badge{display:block;width:max-content;margin:0 0 6px;background:#D23E00;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:3px;line-height:1}
+.play-badge{display:block;width:max-content;margin:0 0 6px;background:#ff4f00;color:#111111;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:4px;line-height:1}
 .champ-line{color:#E2B07A;font-size:12px;font-weight:800;letter-spacing:.02em}
 .est{margin-top:3px;color:#F6F7F2;font-size:11px;font-weight:700;letter-spacing:.04em}
 .hdr{border-bottom:2px solid #E2B07A}
@@ -54,11 +56,11 @@ table{border-collapse:collapse}
   repeating-linear-gradient(90deg,#14532D 0 36px,#166534 36px 72px)}
 .field{position:relative;background:repeating-linear-gradient(90deg,#E4ECE1 0 9.9%,#C9D8C4 9.9% 10%);border-radius:10px;height:10px}
 .tabs{display:flex;flex-wrap:wrap;margin-top:10px}
-.tabs button{color:#fffa;padding:7px 16px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:5px 5px 0 0}
+.tabs button{color:#fffa;padding:7px 16px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:5px 5px 0 0;font-family:'Libre Franklin',-apple-system,BlinkMacSystemFont,sans-serif}
 .tabs button.on{background:#7C4A21;color:#fff}
 .tm{display:inline-flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
 .team-logo{display:block;flex:none;object-fit:contain}
-.elim{text-decoration:line-through;text-decoration-color:#DC2626;color:#5A6A60}
+.elim{text-decoration:line-through;text-decoration-color:#DC2626;color:#5a554c}
 .logo-fallback{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#0E3B22;color:#fff;font-weight:800;flex:none;line-height:1}
 .crest{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;vertical-align:middle}
 .crest svg{display:block}
@@ -80,7 +82,7 @@ table{border-collapse:collapse}
 }
 .badge{font-size:10px;font-weight:700}
 .stk{padding:2px 6px;border-radius:3px;font-weight:800}
-.chip{color:#7C4A21;background:#F3E5D6;padding:2px 6px;border-radius:3px}
+.chip{color:#7C4A21;background:#f4f1ea;padding:2px 6px;border-radius:3px}
 .mgr-badges{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
 .chip-sum{display:none}
 .share-btn{background:#7C4A21;color:#fff;border-radius:6px;padding:0 12px;min-height:32px;font-size:12px;font-weight:800;letter-spacing:.04em}
@@ -89,17 +91,17 @@ table{border-collapse:collapse}
 .alert strong{display:block;font-size:14px;color:#7C4A21}
 .alert p{font-size:13px;color:#5C3A1A;line-height:1.45;margin-top:4px;max-width:640px}
 .retry-btn{background:#7C4A21;color:#fff;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:800}
-.reset-btn{background:#EEF2EB;color:#0E3B22;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:800}
+.reset-btn{background:#f4f1ea;color:#111111;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:800}
 .champ{background:linear-gradient(100deg,#7C4A21,#A56B32);color:#fff;border-radius:8px;padding:14px 16px;margin-bottom:14px}
 .champ .eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F8E7D2}
-.champ .who{font-family:'Playfair Display',serif;font-weight:900;font-size:28px;line-height:1.1;margin:2px 0}
+.champ .who{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:28px;line-height:1.1;margin:2px 0}
 .champ .sub{font-size:13px;color:#fff}
 .draft-cards,.nfl-m{display:none}
-.draft-round{padding:12px 14px;border-top:1px solid #EEF2EB}
+.draft-round{padding:12px 14px;border-top:1px solid #e7e1d4}
 .draft-round h2{font-size:12px;font-weight:800;letter-spacing:.08em;color:#7C4A21;margin-bottom:8px}
 .draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.draft-pick{background:#F7F8F4;border:1px solid #E2E8DF;border-radius:8px;padding:8px;min-width:0}
-.draft-pick .meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:#0E3B22;margin-bottom:4px}
+.draft-pick{background:#fff;border:1px solid #e7e1d4;border-radius:8px;padding:8px;min-width:0}
+.draft-pick .meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:#111111;margin-bottom:4px}
 .nfl-row{padding:8px 12px}
 .pill{display:inline-block;font-size:10px;font-weight:800;color:#fff;padding:3px 10px;border-radius:4px;letter-spacing:1px}
 .status-strip{height:36px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#0E3B22;color:#fff;border-bottom:1px solid #E2B07A}
@@ -110,7 +112,12 @@ table{border-collapse:collapse}
 .status-track{flex:1;height:4px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;min-width:40px}
 .status-fill{height:100%;background:#B6F7C8;border-radius:99px}
 .status-pct{flex:none;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-.status-strip-time{flex:none;font-size:12px;font-weight:700;white-space:nowrap;color:#F6F7F2}
+.status-strip-time{flex:none;font-size:12px;font-weight:700;white-space:nowrap;color:#f4f1ea}
+.cnt{max-width:1100px;margin:0 auto;padding:20px}
+th,.st th{font-family:'Libre Franklin',-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.06em!important}
+.st td{vertical-align:middle}
+.st .mgr-badges{margin-top:2px;flex-wrap:nowrap}
+.st .chip{padding:1px 5px;line-height:1.2}
 .status-line{font-size:13px;font-weight:700;color:#fff}
 .status-sub{font-size:12px;color:#fff;font-weight:600;opacity:.92}
 /* TL-JOIN-BAR START */
@@ -125,8 +132,8 @@ table{border-collapse:collapse}
   background:var(--tl-join-bg);color:var(--tl-join-fg);border:1px solid var(--tl-join-border);border-radius:999px;
   font-family:'Libre Franklin',sans-serif;line-height:1
 }
-#tl-join.is-mobile{width:100%;max-width:100%;margin:0;border-radius:0;border-left:0;border-right:0;padding:6px 10px}
-.tl-join-label{flex:none;font-size:12px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+#tl-join.is-mobile{width:100%;max-width:100%;height:46px;margin:0;border-radius:0;border-left:0;border-right:0;padding:6px 10px}
+.tl-join-label{flex:none;font-size:12.8px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .tl-join-email{flex:1 1 auto;min-width:0;width:9.5em;border:0;background:transparent;color:var(--tl-join-fg);font:inherit;font-size:16px;padding:6px 0;outline:none}
 .tl-join-email::placeholder{color:var(--tl-join-fg);opacity:.55}
 .tl-join-go{flex:none;width:32px;height:32px;border:0;border-radius:999px;background:var(--tl-join-accent);color:#fff;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
@@ -145,17 +152,19 @@ table{border-collapse:collapse}
 .hdr .hdr-row>div:last-child{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;align-self:stretch;text-align:right;min-width:0}
 #tl-join-slot{display:flex;justify-content:flex-end;margin-top:auto;max-width:100%}
 #tl-join{position:static;z-index:auto;height:var(--tl-join-h);max-width:100%;padding:2px 2px 2px 10px;gap:6px}
-.tl-join-label{font-size:calc(var(--tl-join-h) * .4)}
+.tl-join-label{font-size:0.8rem;font-weight:700}
 .tl-join-email{font-size:calc(var(--tl-join-h) * .48);line-height:calc(var(--tl-join-h) - 6px);height:calc(var(--tl-join-h) - 6px);padding:0;width:10em}
 .tl-join-go{width:calc(var(--tl-join-h) - 6px);height:calc(var(--tl-join-h) - 6px);min-height:0;font-size:calc(var(--tl-join-h) * .52)}
 }
 @media(max-width:640px){
-.hdr.tl-join-pad{padding-bottom:48px!important}
+.hdr.tl-join-pad{padding-bottom:46px!important}
 }
 /* TL-JOIN-BAR END */
 @media(min-width:641px){
 .hdr{padding-bottom:0!important}
-.tabs button{height:32px;min-height:32px;padding:0 14px;font-size:11px;line-height:1;display:inline-flex;align-items:center;border-radius:6px 6px 0 0}
+.tabs button{height:32px;min-height:32px;padding:0 14px;font-size:12px;font-weight:800;line-height:1;display:inline-flex;align-items:center;border-radius:6px 6px 0 0}
+.st tbody tr{height:54px}
+.st td{padding-top:6px;padding-bottom:6px}
 }
 @media(max-width:640px){
 .hdr{padding:14px 12px 10px!important}
@@ -167,16 +176,15 @@ table{border-collapse:collapse}
 .tabs button{flex:1 0 auto;padding:10px 12px!important;font-size:12px!important;min-height:44px;letter-spacing:.04em;border-radius:6px;white-space:nowrap}
 .prizes{flex-direction:column}
 .st{table-layout:fixed;width:100%}
-.st td:nth-child(4),.st th:nth-child(4),.st td:nth-child(7),.st th:nth-child(7),.st td:nth-child(8),.st th:nth-child(8){display:none}
+.st td:nth-child(4),.st th:nth-child(4),.st td:nth-child(5),.st th:nth-child(5),.st td:nth-child(7),.st th:nth-child(7),.st td:nth-child(8),.st th:nth-child(8){display:none}
 .st th:nth-child(1),.st td:nth-child(1){width:28px}
-.st th:nth-child(3),.st td:nth-child(3){width:48px}
-.st th:nth-child(5),.st td:nth-child(5){width:40px}
-.st th:nth-child(6),.st td:nth-child(6){width:44px}
+.st th:nth-child(3),.st td:nth-child(3){width:52px}
+.st th:nth-child(6),.st td:nth-child(6){width:48px}
 .status-strip{padding:0 10px;gap:8px}
 .status-strip-phase,.status-pct,.status-strip-time{font-size:11px}
 .st th,.st td{padding:8px 4px!important}
 .rosters,.divs,.two{grid-template-columns:1fr!important}
-.cnt{padding:12px 10px!important}
+.cnt{padding:14px!important}
 .lbl{font-size:12px!important;line-height:1.35}
 .badge{font-size:10px!important}
 .share-btn,.retry-btn{min-height:44px;min-width:44px;font-size:12px!important;padding:10px 14px!important}
@@ -196,7 +204,7 @@ table{border-collapse:collapse}
   <div>
    <a class="tl-hub" href="https://playteamleague.com">← All Leagues</a>
    <div class="play-badge">PLAY</div>
-   <h1 style="color:#fff;font-size:28px;font-weight:900;line-height:1.1;font-family:'Playfair Display',serif">NFL Team League <span style="color:#E2B07A">2026</span></h1>
+   <h1 style="color:#fff;font-size:28px;font-weight:900;line-height:1.1;font-family:'Playfair Display',Georgia,serif">NFL Team League <span style="color:#E2B07A">2026</span></h1>
   </div>
   <div style="text-align:right">
    <div class="champ-line">Defending champ · Rippe</div>
@@ -213,7 +221,7 @@ table{border-collapse:collapse}
   <button type="button" role="tab" data-tab="rules" aria-selected="false">Rules</button>
  </div>
 </div>
-<div id="root"></div>
+<main id="root"></main>
 <script>
 (function(){
  var tabs=document.querySelector(".tabs");
