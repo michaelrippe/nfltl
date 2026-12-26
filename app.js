@@ -322,7 +322,14 @@ function App(){
  var sheetReady=sheetState[0],setSheetReady=sheetState[1];
  var shareState=h("idle");
  var sharePhase=shareState[0],setShare=shareState[1];
+ var menuState=h(false);
+ var shareMenu=menuState[0],setShareMenu=menuState[1];
+ var toastState=h("");
+ var toast=toastState[0],setToast=toastState[1];
+ var capState=h(false);
+ var capturing=capState[0],setCapturing=capState[1];
  var sRef=r(null);
+ var toastTimer=r(null);
  var loadRef=r(function(){});
  var trustedRef=r(!!boot);
  var rcRef=r(boot?boot.records:baseRecords());
@@ -480,11 +487,42 @@ function App(){
 
  function getOwner(t){var o="";mgrs.forEach(function(m){if(m.teams.indexOf(t)>=0)o=m.name});return o}
 
- function share(){
+ function showToast(msg){
+  setToast(msg);
+  if(toastTimer.current)clearTimeout(toastTimer.current);
+  toastTimer.current=setTimeout(function(){setToast("")},2200);
+ }
+ function shareLink(){
+  setShareMenu(false);
+  var url="https://nfl.playteamleague.com/";
+  var payload={title:"NFL Team League 2026",text:"Draft whole NFL teams with friends. Most combined wins takes it. Free to play.",url:url};
+  if(navigator.share){
+   navigator.share(payload).then(function(){showToast("Shared")}).catch(function(err){
+    if(err&&err.name==="AbortError")return;
+    copyLink(url);
+   });
+   return;
+  }
+  copyLink(url);
+ }
+ function copyLink(url){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(url).then(function(){showToast("Link copied")}).catch(function(){showToast("Link copied")});
+   return;
+  }
+  showToast("Link copied");
+ }
+ function shareImage(){
   if(!sRef.current||sharePhase==="working")return;
+  setShareMenu(false);
   setShare("working");
+  setCapturing(true);
+ }
+ u(function(){
+  if(!capturing||!sRef.current)return;
+  var node=sRef.current;
   loadHtml2Canvas().then(function(h2c){
-   return h2c(sRef.current,{backgroundColor:"#f4f1ea",scale:2,useCORS:true});
+   return h2c(node,{backgroundColor:"#f4f1ea",scale:2,useCORS:true});
   }).then(function(canvas){
    return new Promise(function(resolve,reject){
     canvas.toBlob(function(blob){blob?resolve(blob):reject(new Error("empty"))},"image/png");
@@ -492,15 +530,16 @@ function App(){
   }).then(function(blob){
    var file=new File([blob],"nfl-tl-2026.png",{type:"image/png"});
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    return navigator.share({files:[file]}).catch(function(err){if(!err||err.name!=="AbortError")throw err});
+    return navigator.share({files:[file],title:"NFL Team League 2026 Standings"}).then(function(){showToast("Shared")}).catch(function(err){if(!err||err.name!=="AbortError")throw err});
    }
    var a=document.createElement("a");
    a.href=URL.createObjectURL(blob);
    a.download=file.name;
    a.click();
    setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
-  }).then(function(){setShare("idle")}).catch(function(){setShare("error")});
- }
+   showToast("Image saved");
+  }).then(function(){setShare("idle");setCapturing(false)}).catch(function(){setShare("idle");setCapturing(false);showToast("Image failed")});
+ },[capturing]);
 
  var badge=src.error&&!src.trusted?["SNAPSHOT",GL]
   :src.error?["STALE","#B45309"]
@@ -608,16 +647,21 @@ function App(){
     }):html`<div className="mile-empty">No games today.</div>`}
    </div>`:null}
    <${Cd} s=${{marginBottom:16}}>
-    <div ref=${sRef}>
+    <div ref=${sRef} className=${capturing?"is-capturing":""}>
      <div className="sec-hd">
       <span className="lbl" style=${{color:"#fff",fontSize:12,fontWeight:700}}>LEAGUE STANDINGS · ${SEASON}</span>
-      <button className="share-btn" onClick=${share}>${sharePhase==="working"?"SAVING":"SHARE"}</button>
+      <div className="share-wrap">
+       <button type="button" className="share-btn" aria-expanded=${shareMenu?"true":"false"} aria-haspopup="menu" onClick=${function(){setShareMenu(!shareMenu)}}>SHARE</button>
+       ${shareMenu?html`<div className="share-menu" role="menu">
+        <button type="button" role="menuitem" onClick=${shareLink}>Share link</button>
+        <button type="button" role="menuitem" onClick=${shareImage}>Share standings image</button>
+       </div>`:null}
+      </div>
      </div>
-     ${sharePhase==="error"?html`<div className="lbl" style=${{background:"#FEF3C7",color:O,padding:"8px 16px",fontSize:12,fontWeight:700}}>Image failed. Try again.</div>`:null}
      <div style=${{overflowX:"auto"}}>
       <table className="st" style=${{width:"100%"}}><thead><tr style=${{background:LN}}>${["#","MGR","MOVE","WINS","PACE","GB"].map(function(hh){return html`<th key=${hh} className="lbl" style=${{padding:"8px",fontSize:11,fontWeight:800,color:hh==="WINS"?"#137338":hh==="PACE"?O:INK,letterSpacing:"0.06em",textTransform:"uppercase",textAlign:hh==="MGR"?"left":"center"}}>${hh}</th>`})}</tr></thead>
       <tbody>${ranked.map(function(m,i){return html`<tr key=${m.name} style=${{background:i===0?LO:i%2===0?"#faf8f4":"#fff",borderTop:"1px solid "+LINE}}>
-       <td style=${Object.assign({padding:"6px 8px",textAlign:"center",fontWeight:800,fontSize:15,color:i===0?O:INK},serif)}>${i+1}</td>
+       <td style=${Object.assign({padding:"6px 8px",textAlign:"center",fontWeight:800,fontSize:15,color:i===0?O:INK},serif)}>${i+1}${m.moveDir!=="flat"?html`<span className=${"rank-move move-"+m.moveDir}>${m.move}</span>`:null}</td>
        <td style=${{padding:"6px 8px"}}><div className="mgr-line" style=${{fontWeight:700,fontSize:13,color:lightName(m.name,INK),flexWrap:"nowrap"}}><${Crest} name=${m.name} sz=${18} /><span>${m.name}</span>${m.name===CHAMPS.reg?html`<span title="Defending champ" style=${{marginLeft:4}}>🏆</span>`:null}</div></td>
        <td style=${{padding:"6px 8px",textAlign:"center",fontSize:13}}><span className=${"move-"+m.moveDir}>${m.move}</span></td>
        <td className="wins" style=${Object.assign({padding:"6px 8px",textAlign:"center",fontWeight:900,fontSize:18,color:INK},serif)}>${m.tw}${m.dayWins?html`<span className="win-delta">+${m.dayWins}</span>`:null}</td>
@@ -625,6 +669,7 @@ function App(){
        <td style=${{padding:"6px 8px",textAlign:"center",fontSize:11,color:i===0?GY:RD,fontWeight:700}}>${i===0?"-":topW-m.tw}</td>
       </tr>`})}</tbody></table>
      </div>
+     <div className="share-stamp">nfl.playteamleague.com</div>
     </div>
    </${Cd}>
 
@@ -746,6 +791,7 @@ function App(){
   </div></${Cd}></div>`:null}
  </div>
  <div className="site-footer">Team League · <a href="https://playteamleague.com">playteamleague.com</a> · Live via ESPN</div>`:null}
+ ${toast?html`<div className="toast" role="status">${toast}</div>`:null}
  </div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
